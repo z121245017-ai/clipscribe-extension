@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "ClipScribe - Copy YouTube & Bilibili Subtitles & Timestamp Notes",
+  "short_name": "ClipScribe",
+  "version": "1.0.0",
+  "description": "100% local YouTube & Bilibili subtitle extractor. Merge captions, jump via [mm:ss] links, export Markdown/SRT/TXT, and copy 1-click AI summary prompts.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "sidePanel"
+  ],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ClipScribe - YouTube/B站字幕提取与时间戳笔记",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'self';"
+  }
+}

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClipScribe — 免费 YouTube &amp; B站字幕提取、时间戳笔记与 AI 总结指令插件</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --soft: #eff6ff;
+        --success: #0f766e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 36px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 18px;
+        font-size: 14px;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .nav-links a:hover { color: var(--primary); }
+      .hero {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 24px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 32px;
+        line-height: 1.25;
+      }
+      .lead {
+        margin: 0 0 22px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+      }
+      .btn-primary:hover { background: var(--primary-hover); }
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .btn-outline:hover { background: #f1f5f9; }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .demo-section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+      .demo-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 0;
+      }
+      .demo-input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: var(--text);
+        background: #f8fafc;
+        resize: vertical;
+      }
+      .output-box {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 10px;
+        padding: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0;
+        max-height: 360px;
+        overflow-y: auto;
+      }
+      .coffee-box {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+      }
+      .coffee-qr {
+        width: 180px;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      footer {
+        margin-top: 32px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer a { color: var(--primary); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="nav">
+        <div class="brand">
+          <img src="assets/icon128.png" alt="ClipScribe" />
+          <span>ClipScribe v1.0.0</span>
+        </div>
+        <div class="nav-links">
+          <a href="#demo">在线体验</a>
+          <a href="#coffee">☕ 请喝咖啡</a>
+          <a href="privacy.html">隐私政策</a>
+          <a href="https://github.com/z121245017-ai/clipscribe-extension" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <span class="pill">100% 纯本地运行 · 无需 API Key · 告别 $9.99/月订阅</span>
+        <h1>YouTube &amp; B站字幕提取，一键生成时间戳笔记与 AI 总结指令</h1>
+        <p class="lead">
+          将碎片短句自动合并为完整段落，保留精确 <code>[mm:ss]</code> 视频跳转链接。一键导出 Obsidian YAML Markdown / SRT / TXT，或复制结构化提示词直接粘贴到你已打开的免费 DeepSeek / ChatGPT / Claude 网页版。
+        </p>
+        <div class="cta-row">
+          <a
+            class="btn btn-primary"
+            href="https://github.com/z121245017-ai/clipscribe-extension/releases/download/v1.0.0/clipscribe-extension-v1.0.0.zip"
+          >
+            下载扩展包 v1.0.0 (.zip)
+          </a>
+          <a class="btn btn-outline" href="#demo">在线体验字幕转 Markdown / AI 指令</a>
+        </div>
+      </section>
+
+      <section class="grid-3">
+        <div class="card">
+          <h3>✨ 告别 $9.99/月与 BYOK 报错</h3>
+          <p>不卖 API 额度、不要求填写高风险 Key。一键复制「合并字幕 + 精读 Prompt」，免费粘贴进任意网页 AI。</p>
+        </div>
+        <div class="card">
+          <h3>⏱️ [mm:ss] 跳转深链与点击寻址</h3>
+          <p>在插件弹窗或 Chrome 侧边栏点击任意字幕段，直接跳转视频播放进度；导出自带 YouTube / B站秒级直链。</p>
+        </div>
+        <div class="card">
+          <h3>🔒 connect-src 'none' 零外发</h3>
+          <p>纯前端本地解析 VTT / SRT / JSON3 / XML / 页面字幕面板，支持 Obsidian / Notion YAML Frontmatter。</p>
+        </div>
+      </section>
+
+      <section id="demo" class="demo-section">
+        <h2 style="margin:0 0 6px;font-size:20px;">交互式字幕转 Markdown &amp; AI 总结指令演示（同源内核）</h2>
+        <p style="margin:0 0 12px;font-size:13px;color:#475569;">
+          支持直接编辑或粘贴 SRT / VTT / JSON / XML，实时预览段落合并、Markdown YAML 与 AI 总结 Prompt 效果：
+        </p>
+
+        <textarea id="demoSourceInput" class="demo-input" rows="7"></textarea>
+
+        <div class="demo-controls">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
+            <input id="demoMergeToggle" type="checkbox" checked />
+            智能合并碎片短句
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
+            <input id="demoYamlToggle" type="checkbox" checked />
+            包含 YAML Frontmatter
+          </label>
+          <button id="demoPromptBtn" class="btn btn-primary" type="button">预览 AI 总结指令</button>
+          <button id="demoMdBtn" class="btn btn-outline" type="button">预览 Markdown</button>
+          <button id="demoSrtBtn" class="btn btn-outline" type="button">预览 SRT</button>
+          <button id="demoLoadBiliBtn" class="btn btn-outline" type="button">切换 B站样例</button>
+        </div>
+
+        <pre id="demoOutput" class="output-box"></pre>
+      </section>
+
+      <section id="coffee" class="coffee-box">
+        <div style="flex:1;min-width:260px;">
+          <h2 style="margin:0 0 8px;font-size:20px;">☕ 请作者喝杯咖啡</h2>
+          <p style="margin:0 0 10px;color:#475569;font-size:14px;">
+            ClipScribe 坚持 100% 本地免费、无账号登录、无 API Key 门槛。如果它帮你省下了长视频听写与做笔记的时间，欢迎微信扫码请作者喝杯咖啡！
+          </p>
+          <p style="margin:0;font-size:13px;color:#0f766e;font-weight:600;">
+            纯本地运行 · 零网络请求 (`connect-src 'none'`) · 开源可审计
+          </p>
+        </div>
+        <img src="assets/wechat-coffee-light.png" alt="微信赞赏码" class="coffee-qr" />
+      </section>
+
+      <footer>
+        ClipScribe v1.0.0 · <a href="privacy.html">隐私政策</a> ·
+        <a href="https://github.com/z121245017-ai/clipscribe-extension" target="_blank" rel="noopener">GitHub 仓库</a>
+      </footer>
+    </div>
+
+    <script src="assets/subtitle_extractor.js"></script>
+    <script src="assets/note_exporter.js"></script>
+    <script>
+      (function () {
+        var inputEl = document.getElementById('demoSourceInput');
+        var mergeToggle = document.getElementById('demoMergeToggle');
+        var yamlToggle = document.getElementById('demoYamlToggle');
+        var outEl = document.getElementById('demoOutput');
+        var mode = 'prompt';
+        var sampleMeta = {
+          title: 'How Local-First Tools Beat $9.99/mo AI Wrappers',
+          author: 'ClipScribe Demo',
+          platform: 'youtube',
+          videoUrl: 'https://www.youtube.com/watch?v=ClipScribeDemo01'
+        };
+
+        var defaultVtt = [
+          'WEBVTT',
+          '',
+          '00:00:12.000 --> 00:00:16.000',
+          'Welcome back! Today we break down why local-first tools',
+          '',
+          '00:00:16.200 --> 00:00:20.500',
+          'beat $9.99/mo video summarizer subscriptions.',
+          '',
+          '00:04:15.000 --> 00:04:19.000',
+          'Every merged paragraph keeps an exact [04:15] jump link',
+          '',
+          '00:04:19.200 --> 00:04:24.000',
+          'and copies straight into your free DeepSeek or ChatGPT tab.'
+        ].join('\n');
+
+        var biliJson = JSON.stringify({
+          body: [
+            { from: 10, to: 14, content: '大家好今天聊聊如何零成本整理 B 站长视频笔记' },
+            { from: 14.3, to: 19, content: '不用买月卡也不用担心 API Key 额度报错' },
+            { from: 255, to: 260, content: '04:15 这里讲解了如何在 Obsidian 里用时间戳双链回顾' }
+          ]
+        }, null, 2);
+
+        inputEl.value = defaultVtt;
+
+        function render() {
+          var parsed = window.ClipScribeExtractor.parseAuto(inputEl.value);
+          var rawCues = parsed.cues || [];
+          var items = mergeToggle.checked
+            ? window.ClipScribeExtractor.mergeCuesToParagraphs(rawCues)
+            : rawCues;
+
+          if (mode === 'md') {
+            outEl.textContent = window.ClipScribeExporter.toMarkdown(items, sampleMeta, {
+              includeFrontmatter: yamlToggle.checked,
+              createdDate: '2026-11-27'
+            });
+          } else if (mode === 'srt') {
+            outEl.textContent = window.ClipScribeExporter.toSrt(rawCues);
+          } else {
+            outEl.textContent = window.ClipScribeExporter.buildAiSummaryPrompt(items, sampleMeta);
+          }
+        }
+
+        document.getElementById('demoPromptBtn').addEventListener('click', function () {
+          mode = 'prompt';
+          render();
+        });
+        document.getElementById('demoMdBtn').addEventListener('click', function () {
+          mode = 'md';
+          render();
+        });
+        document.getElementById('demoSrtBtn').addEventListener('click', function () {
+          mode = 'srt';
+          render();
+        });
+        document.getElementById('demoLoadBiliBtn').addEventListener('click', function () {
+          sampleMeta = {
+            title: '【硬核教程】零成本搭建 B站字幕与 Obsidian 笔记流',
+            author: '效率工程实验室',
+            platform: 'bilibili',
+            videoUrl: 'https://www.bilibili.com/video/BV1CS4y1K7Demo'
+          };
+          inputEl.value = biliJson;
+          render();
+        });
+
+        inputEl.addEventListener('input', render);
+        mergeToggle.addEventListener('change', render);
+        yamlToggle.addEventListener('change', render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClipScribe 隐私政策 / Privacy Policy</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+        line-height: 1.7;
+      }
+      .wrap {
+        max-width: 760px;
+        margin: 36px auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 32px;
+      }
+      h1 { margin-top: 0; font-size: 24px; }
+      h2 { margin-top: 24px; font-size: 18px; }
+      p, li { color: #334155; font-size: 14px; }
+      a { color: #2563eb; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code {
+        background: #f1f5f9;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p><a href="index.html">← 返回 ClipScribe 首页</a></p>
+      <h1>ClipScribe 隐私政策 / Privacy Policy</h1>
+      <p>生效日期：2026-11-27 · 适用版本：v1.0.0</p>
+
+      <h2>1. 零数据收集与零网络请求</h2>
+      <p>
+        ClipScribe 是一款 100% 纯本地运行的 Chrome 扩展。扩展的 Manifest V3 内容安全策略明确限制
+        <code>connect-src 'none'</code>，不会向任何远程服务器发送视频字幕、浏览记录、用户信息或任何遥测统计。
+      </p>
+
+      <h2>2. 权限使用说明</h2>
+      <ul>
+        <li><code>activeTab</code> 与 <code>scripting</code>：仅在您主动打开 ClipScribe 弹窗或侧边栏并扫描当前视频页时，本地读取页面中的字幕轨道或字幕列表 DOM，并在您点击时间戳时控制本地 <code>&lt;video&gt;</code> 跳转进度。</li>
+        <li><code>storage</code>：仅在浏览器本地 <code>chrome.storage.local</code> 中保存您的导出偏好（是否合并段落、是否包含 YAML Frontmatter、咖啡卡片状态）。</li>
+        <li><code>sidePanel</code>：支持您在 Chrome 侧边栏中固定浏览视频时间戳字幕笔记。</li>
+      </ul>
+
+      <h2>3. Privacy Policy (English)</h2>
+      <p>
+        ClipScribe processes all video metadata, caption cues, Markdown/SRT/TXT exports, and AI summary prompts strictly locally inside your browser. No user data is collected, transmitted, sold, or shared with any third party. The extension enforces <code>connect-src 'none'</code> and requires zero accounts or API keys.
+      </p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClipScribe - YouTube/B站字幕提取与时间戳笔记</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="ClipScribe" class="brand-icon" />
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-name">ClipScribe</span>
+              <span class="badge-local">纯本地</span>
+            </div>
+            <span class="brand-sub">YouTube / B站字幕 · 时间戳笔记</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="openSidePanelBtn" class="btn-icon-pill" type="button" title="在 Chrome 侧边栏固定使用">
+            侧边栏
+          </button>
+          <button id="openCoffeeBtn" class="coffee-pill" type="button" title="支持开发者">
+            ☕ 请作者喝咖啡
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="card video-card">
+          <div class="video-head">
+            <div class="video-meta-wrap">
+              <div class="video-badges">
+                <span id="platformBadge" class="platform-badge">扫描中</span>
+                <span id="cueStatsBadge" class="stats-badge">0 条字幕</span>
+              </div>
+              <div id="videoTitle" class="video-title">正在读取当前视频字幕…</div>
+              <div id="videoAuthor" class="video-author"></div>
+            </div>
+            <button id="rescanBtn" class="btn-ghost" type="button" title="重新扫描当前标签页">
+              重新扫描
+            </button>
+          </div>
+
+          <div id="sampleBanner" class="sample-banner hidden">
+            <span id="sampleBannerText">当前为非视频页，已载入离线示例字幕供体验（点击时间戳可在视频页跳转）</span>
+            <div class="sample-switchers">
+              <button id="loadYtSampleBtn" class="mini-link" type="button">YouTube 示例</button>
+              <button id="loadBiliSampleBtn" class="mini-link" type="button">B站示例</button>
+            </div>
+          </div>
+
+          <div class="paste-toolbar">
+            <input
+              id="filterInput"
+              class="filter-input"
+              type="search"
+              placeholder="搜索字幕关键词…"
+              aria-label="搜索字幕关键词"
+            />
+            <button id="togglePasteBtn" class="btn-ghost" type="button">导入/粘贴字幕</button>
+          </div>
+
+          <div id="pasteDrawer" class="paste-drawer hidden">
+            <textarea
+              id="pasteInput"
+              class="paste-textarea"
+              rows="4"
+              placeholder="支持直接粘贴 SRT / VTT / YouTube JSON3 / B站字幕 JSON / TimedText XML 或 [mm:ss] 文本..."
+            ></textarea>
+            <div class="paste-actions">
+              <button id="applyPasteBtn" class="btn-ghost-primary" type="button">解析并载入</button>
+              <button id="cancelPasteBtn" class="btn-ghost" type="button">收起</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card cues-card">
+          <div class="cues-header">
+            <span class="cues-heading">字幕预览（点击时间戳跳转播放）</span>
+            <span id="displayCountLabel" class="cues-count">0 段</span>
+          </div>
+          <div id="cueList" class="cue-list" role="list"></div>
+          <div id="emptyState" class="empty-state hidden">
+            <p class="empty-title">暂未匹配到符合条件的字幕</p>
+            <p class="empty-desc">请清空搜索词，或打开视频 CC 字幕面板后点击「重新扫描」，也可以直接粘贴 SRT/VTT/JSON。</p>
+          </div>
+        </section>
+
+        <section class="card options-card">
+          <label class="toggle-row" for="mergeParagraphsToggle">
+            <div class="toggle-copy">
+              <span class="toggle-title">智能合并碎片字幕为段落</span>
+              <span class="toggle-hint">将 2~3 秒短句按停顿与句号合并，阅读与总结更清晰</span>
+            </div>
+            <input id="mergeParagraphsToggle" type="checkbox" checked />
+          </label>
+          <div class="option-divider"></div>
+          <label class="toggle-row" for="yamlFrontmatterToggle">
+            <div class="toggle-copy">
+              <span class="toggle-title">Markdown 包含 Obsidian / Notion YAML</span>
+              <span class="toggle-hint">导出 .md 顶部自动写入 title / source / author / tags</span>
+            </div>
+            <input id="yamlFrontmatterToggle" type="checkbox" checked />
+          </label>
+        </section>
+
+        <section class="actions-area">
+          <button id="copyPromptBtn" class="btn-primary" type="button" disabled>
+            一键复制字幕 + AI 总结指令
+          </button>
+          <div class="cta-subhint">
+            直接粘贴到免费 DeepSeek / ChatGPT / Claude 网页版 · 告别 $9.99/月订阅与 API Key 报错
+          </div>
+
+          <div class="secondary-grid">
+            <button id="downloadMdBtn" class="btn-secondary" type="button" disabled>下载 .md</button>
+            <button id="copyMdBtn" class="btn-secondary" type="button" disabled>复制 MD</button>
+            <button id="downloadSrtBtn" class="btn-secondary" type="button" disabled>下载 .srt</button>
+            <button id="downloadTxtBtn" class="btn-secondary" type="button" disabled>下载 .txt</button>
+          </div>
+        </section>
+
+        <div id="toastBar" class="toast-bar hidden" role="status" aria-live="polite"></div>
+      </main>
+
+      <footer class="footer-bar">
+        <span>100% 纯本地运行 · connect-src 'none' · 零网络请求</span>
+        <button id="footerCoffeeLink" class="footer-link" type="button">☕ 打赏支持</button>
+      </footer>
+    </div>
+
+    <div
+      id="coffeeModal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="coffeeModalTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="coffeeModalTitle" class="modal-title">☕ 请作者喝杯咖啡</h2>
+          <button id="closeCoffeeModalBtn" class="modal-close" type="button" aria-label="关闭">×</button>
+        </div>
+        <p class="modal-desc">
+          ClipScribe 永久免费、无需登录、无需填 API Key、100% 本地解析不上传数据。如果帮你省下了听写和做视频笔记的时间，欢迎微信扫码支持！
+        </p>
+        <div class="qr-frame">
+          <img src="assets/wechat-coffee-light.png" alt="微信赞赏二维码" class="qr-image" />
+        </div>
+        <div class="modal-actions">
+          <button id="coffeeDonatedBtn" class="btn-primary modal-btn" type="button">我已打赏</button>
+          <button id="coffeeLaterBtn" class="btn-secondary modal-btn" type="button">以后再说</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="src/extractor/subtitle_extractor.js"></script>
+    <script src="src/formatter/note_exporter.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
